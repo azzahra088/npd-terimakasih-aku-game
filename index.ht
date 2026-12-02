@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TERIMA KASIH AKU — A Little Journey with NPD</title>
+<style>
+:root{
+  --navy:#0f2744;--blue:#2b6cb0;--soft:#90cdf4;--cream:#fffdf7;
+  --yellow:#ffd166;--yp:#fff3b0;--ink:#102033;--mint:#c6f6d5;--rose:#fed7e2;
+}
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;min-height:100dvh;background:var(--navy);
+  background-image:linear-gradient(45deg,rgba(144,205,244,.08) 25%,transparent 25%),
+  linear-gradient(-45deg,rgba(144,205,244,.08) 25%,transparent 25%);
+  background-size:24px 24px;font-family:system-ui,-apple-system,sans-serif;
+  color:var(--ink);display:flex;justify-content:center;align-items:center;overflow:hidden;
+}
+#shell{
+  width:100%;max-width:430px;height:100dvh;max-height:820px;
+  background:var(--cream);border:4px solid var(--ink);
+  box-shadow:7px 7px 0 var(--yellow);display:flex;flex-direction:column;overflow:hidden;position:relative;
+}
+@media(min-width:460px){#shell{height:92dvh;border-radius:18px}}
+
+.bar{
+  background:var(--navy);color:var(--cream);padding:8px 10px;
+  border-bottom:4px solid var(--ink);display:flex;justify-content:space-between;
+  align-items:center;gap:6px;font-size:11px;font-weight:800;
+}
+.tag{background:var(--yellow);color:var(--ink);padding:3px 7px;border:2px solid var(--ink);border-radius:6px}
+.mctrl{display:flex;align-items:center;gap:5px;background:rgba(255,253,247,.14);padding:3px 7px;border-radius:99px;border:2px solid var(--soft)}
+.ibtn{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:900;cursor:pointer}
+.ibtn:active,.pbtn:active,.sbtn:active{transform:translate(2px,2px)}
+#vol{width:46px;accent-color:var(--yellow)}
+
+.view{display:none;flex:1;flex-direction:column;padding:12px;overflow-y:auto;gap:9px;position:relative}
+.view.on{display:flex}
+
+.box{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:11px;box-shadow:4px 4px 0 var(--soft);text-align:center}
+.hero{width:100%;aspect-ratio:16/10;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--yp);margin-bottom:8px}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:center 48%;display:block;animation:floatSlow 4s ease-in-out infinite}
+@keyframes floatSlow{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+
+.pbtn{width:100%;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:11px;font-size:14px;font-weight:900;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.sbtn{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:6px 9px;font-size:11px;font-weight:800;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+
+.char-card{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;display:flex;align-items:center;gap:10px;box-shadow:4px 4px 0 var(--blue);cursor:pointer;text-align:left}
+.av{width:64px;height:64px;border:3px solid var(--ink);border-radius:11px;overflow:hidden;flex-shrink:0;background:var(--yp)}
+.av img{width:205%;height:205%;max-width:none;object-fit:cover;object-position:100% 0%;transform:translate(-49%,0);display:block}
+
+.hud{display:flex;justify-content:space-between;align-items:center;background:var(--yp);border:2.5px solid var(--ink);border-radius:11px;padding:6px 9px;font-size:11px;font-weight:900;gap:4px}
+.ptrack{height:10px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.pfill{height:100%;width:20%;background:linear-gradient(90deg,var(--soft),var(--yellow));transition:width .35s}
+
+.arena{flex:1;border:3px solid var(--ink);border-radius:15px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;touch-action:manipulation}
+.bg-l1{background:linear-gradient(180deg,#ebf8ff,#fefcbf)}
+.bg-l2{background:linear-gradient(180deg,#bee3f8,#fbd38d)}
+.bg-l3{background:linear-gradient(180deg,#e9d8fd,#fefcbf)}
+.bg-l4{background:linear-gradient(180deg,#c6f6d5,#ebf8ff)}
+.bg-l5{background:linear-gradient(180deg,#1a365d,#4a5568 60%,#fbd38d);color:var(--cream)}
+
+.clue{background:rgba(255,253,247,.95);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;text-align:center;z-index:4}
+.chip{display:inline-block;margin:3px;padding:6px 9px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;font-size:12px;font-weight:900;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.chip.done{background:var(--mint);opacity:.8}
+
+/* Level 2 Canvas */
+#c2{width:100%;height:230px;background:#1a365d;border:2.5px solid var(--ink);border-radius:12px;display:block}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Level 3 Memory Grid */
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0}
+.mcard{height:58px;background:var(--yellow);border:2.5px solid var(--ink);border-radius:11px;font-size:22px;font-weight:900;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.mcard.open,.mcard.matched{background:#fff}
+.mcard.matched{background:var(--mint)}
+
+/* Level 4 Exploration */
+.spot{position:absolute;font-size:26px;background:rgba(255,253,247,.88);border:2px solid var(--ink);border-radius:99px;padding:4px 7px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+
+/* Hidden Collectible Button */
+.hidden-item{position:absolute;right:12px;bottom:58px;font-size:22px;background:rgba(255,243,176,.9);border:2px dashed var(--ink);border-radius:99px;padding:3px 7px;cursor:pointer;z-index:6}
+
+/* Toast Achievement */
+#achToast{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(90px);
+  background:var(--yellow);color:var(--ink);border:3px solid var(--ink);
+  border-radius:12px;padding:8px 14px;font-size:12px;font-weight:900;
+  box-shadow:4px 4px 0 var(--ink);z-index:80;transition:transform .35s ease;max-width:90%;text-align:center;
+}
+#achToast.show{transform:translateX(-50%) translateY(0)}
+
+/* Modal Pause */
+.modal{display:none;position:fixed;inset:0;background:rgba(16,32,51,.65);justify-content:center;align-items:center;padding:16px;z-index:50}
+.modal.on{display:flex}
+.mbox{width:100%;max-width:340px;background:var(--cream);border:4px solid var(--ink);border-radius:16px;padding:16px;text-align:center;box-shadow:6px 6px 0 var(--yellow);display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+<audio id="bgm" src="music.mp3" preload="auto" loop></audio>
+<div id="achToast">🏆 Achievement Terbuka!</div>
+
+<div id="shell">
+  <div class="bar">
+    <span class="tag">★ NPD ADVENTURE</span>
+    <div class="mctrl">
+      <button class="ibtn" id="mbtn" onclick="toggleAudio()">▶ PLAY</button>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" oninput="bgm.volume=this.value">
+    </div>
+    <button class="ibtn" onclick="openPause(true)">II</button>
+  </div>
+
+  <!-- 1. HALAMAN PEMBUKA -->
+  <div id="vHome" class="view on" style="justify-content:center">
+    <div class="box">
+      <div class="hero"><img src="cover.jpg" alt="NPD"></div>
+      <div style="font-size:11px;font-weight:900;color:var(--blue)">RETRO MINI ADVENTURE</div>
+      <h1 style="margin:3px 0;font-size:18px;font-weight:900;color:var(--navy)">TERIMA KASIH AKU</h1>
+      <div style="font-size:12px;font-weight:800;color:#2b6cb0;margin-bottom:8px">A Little Journey with NPD</div>
+      <div style="background:var(--yp);border:2px solid var(--ink);border-radius:10px;padding:8px;font-size:12px;margin-bottom:10px;line-height:1.4">
+        <b>"A song for every little journey."</b><br>
+        Dengarkan <i>"Terima Kasih Aku"</i> — NPD sambil mainkan perjalanannya.
+      </div>
+      <button class="pbtn" onclick="startFromHome()">START JOURNEY ▶</button>
+    </div>
+  </div>
+
+  <!-- 2. PILIH KARAKTER, LEVEL & ACHIEVEMENT -->
+  <div id="vSelect" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="sbtn" onclick="showView('vHome')">← Menu</button>
+      <b style="font-size:12px;color:var(--navy)">PILIH KARAKTER</b>
+      <button class="sbtn" onclick="renderCollection();showView('vCol')">🏆 Koleksi</button>
+    </div>
+
+    <div class="char-card" onclick="pickChar('mario')">
+      <div class="av"><img src="mario.jpg" alt="Mario Caesar"></div>
+      <div><b style="font-size:14px;color:var(--navy)">Mario Caesar</b><div style="font-size:11px;color:#4a5568">Kalem, hangat, dan selalu siap ingetin kamu tarik napas.</div></div>
+    </div>
+    <div class="char-card" onclick="pickChar('niky')">
+      <div class="av"><img src="niky.jpg" alt="Niky Putra"></div>
+      <div><b style="font-size:14px;color:var(--navy)">Niky Putra</b><div style="font-size:11px;color:#4a5568">Penuh energi, siap ngebut ngadepin drama hari ini.</div></div>
+    </div>
+    <div class="char-card" onclick="pickChar('kev')">
+      <div class="av"><img src="kev.jpg" alt="Luqman Hakim (Kev)"></div>
+      <div><b style="font-size:14px;color:var(--navy)">Luqman Hakim (Kev)</b><div style="font-size:11px;color:#4a5568">Santai dan bikin situasi ribet jadi gampang ketawa.</div></div>
+    </div>
+
+    <div class="box" style="padding:9px">
+      <div style="font-size:11px;font-weight:900;margin-bottom:6px;color:var(--navy)">PILIH LEVEL (SAVE: LV <span id="savLv">1</span>)</div>
+      <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap">
+        <button class="sbtn" onclick="startLevel(1)">1. Morning</button>
+        <button class="sbtn" id="lvBtn2" onclick="startLevel(2)">2. City</button>
+        <button class="sbtn" id="lvBtn3" onclick="startLevel(3)">3. Deadline</button>
+        <button class="sbtn" id="lvBtn4" onclick="startLevel(4)">4. Break</button>
+        <button class="sbtn" id="lvBtn5" onclick="startLevel(5)">5. Letter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. GAMEPLAY LV 1 - 5 -->
+  <div id="vGame" class="view">
+    <div class="hud">
+      <span>LV <b id="gLv">1</b>/5</span>
+      <span id="gChar">Mario</span>
+      <span>⏱ <b id="gTime">35</b>s</span>
+      <span>⭐ <b id="gScore">0</b></span>
+    </div>
+    <div class="ptrack"><div class="pfill" id="gBar"></div></div>
+
+    <!-- LV 1 -->
+    <div id="stageL1" class="arena bg-l1" style="display:none">
+      <div class="clue">LEVEL 1 — THE MORNING CHAOS: Cari 3 barang pagi & jawab puzzle!</div>
+      <div id="l1Items" style="text-align:center;margin:6px 0"></div>
+      <div class="box" style="padding:8px">
+        <div style="font-size:12px;font-weight:900;margin-bottom:5px">Alarm bunyi, kamu pilih apa?</div>
+        <button class="sbtn" onclick="solveL1(true)">Siap-siap & jalan</button>
+        <button class="sbtn" onclick="solveL1(false)">Lempar bantal</button>
+      </div>
+      <div class="clue" id="l1Say" style="font-size:11px">Semangat pagi!</div>
+      <button class="hidden-item" title="Hidden Item" onclick="findSecret('alarm','⏰ Alarm clock')">⏰</button>
+    </div>
+
+    <!-- LV 2 -->
+    <div id="stageL2" class="arena bg-l2" style="display:none">
+      <div class="clue">LEVEL 2 — CITY SURVIVOR: Kumpulkan ⭐, hindari 🚧 & 🚕!</div>
+      <canvas id="c2" width="360" height="230"></canvas>
+      <div class="pad">
+        <button class="sbtn" onpointerdown="moveLane(-1)">◀ KIRI</button>
+        <button class="sbtn" onpointerdown="moveLane(1)">KANAN ▶</button>
+      </div>
+      <button class="hidden-item" title="Hidden Item" onclick="findSecret('shoes','👟 Running shoes')">👟</button>
+    </div>
+
+    <!-- LV 3 -->
+    <div id="stageL3" class="arena bg-l3" style="display:none">
+      <div class="clue" id="l3Clue">LEVEL 3 — DEADLINE DISASTER: Cocokkan semua pasangan tugas!</div>
+      <div id="l3Grid" class="mem-grid"></div>
+      <div class="clue" id="l3Say" style="font-size:11px">Fokus ya, satu-satu selesai!</div>
+      <button class="hidden-item" title="Hidden Item" onclick="findSecret('briefcase','💼 Briefcase')">💼</button>
+    </div>
+
+    <!-- LV 4 -->
+    <div id="stageL4" class="arena bg-l4" style="display:none;min-height:330px">
+      <div class="clue" id="l4Clue">LEVEL 4 — LITTLE BREAK: Eksplorasi & temukan kejutan NPD!</div>
+      <div style="flex:1;position:relative">
+        <button class="spot" style="left:12%;top:22%" onclick="tapSpot(this,'☕ Secangkir kopi hangat bikin lega!',true)">☕</button>
+        <button class="spot" style="right:14%;top:28%" onclick="tapSpot(this,'🎶 Kejutan NPD: Terus melangkah walau pelan!',true)">🎵</button>
+        <button class="spot" style="left:24%;bottom:18%" onclick="tapSpot(this,'🌿 Angin sore menenangkan pikiran.',true)">🌿</button>
+        <button class="spot" style="right:22%;bottom:20%" onclick="tapSpot(this,'☁️ Awan lewat, capekmu ikut reda.',false)">☁️</button>
+      </div>
+      <div class="clue" id="l4Say" style="font-size:11px">Ketuk objek di area istirahat.</div>
+      <button class="hidden-item" title="Hidden Item" onclick="findSecret('coffee','☕ Coffee cup')">☕</button>
+    </div>
+
+    <!-- LV 5 -->
+    <div id="stageL5" class="arena bg-l5" style="display:none;justify-content:center;gap:8px">
+      <div class="clue">LEVEL 5 — A LETTER TO MYSELF: Pilih pesan buat dirimu sendiri</div>
+      <div class="box" style="padding:10px;display:flex;flex-direction:column;gap:7px">
+        <div style="font-size:12px;font-weight:800">Kalau menoleh ke hari ini, kalimat mana yang paling ingin kamu dengar?</div>
+        <button class="pbtn" style="font-size:12px;padding:9px" onclick="finishAdventure('warm')">"Aku bangga sama diriku yang tetap bertahan."</button>
+        <button class="sbtn" style="padding:9px" onclick="finishAdventure('cheer')">"Besok kita coba lagi dengan hati yang lebih ringan."</button>
+        <button class="sbtn" style="padding:9px" onclick="finishAdventure('proud')">"Terima kasih sudah nggak menyerah di tengah jalan."</button>
+      </div>
+      <button class="hidden-item" title="Hidden Item" onclick="findSecret('star','⭐ Star')">⭐</button>
+    </div>
+  </div>
+
+  <!-- 4. ACHIEVEMENT & COLLECTIBLE COLLECTION -->
+  <div id="vCol" class="view">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="sbtn" onclick="showView('vSelect')">← Kembali</button>
+      <b style="font-size:12px;color:var(--navy)">ACHIEVEMENT & ITEMS</b>
+      <button class="sbtn" onclick="resetProgress()">Reset</button>
+    </div>
+    <div class="box" style="text-align:left;padding:10px">
+      <div style="font-size:11px;font-weight:900;color:var(--blue);margin-bottom:5px">HIDDEN COLLECTIBLES (<span id="colCount">0</span>/5)</div>
+      <div id="colList" style="font-size:12px;line-height:1.6"></div>
+    </div>
+    <div class="box" style="text-align:left;padding:10px">
+      <div style="font-size:11px;font-weight:900;color:var(--blue);margin-bottom:5px">ACHIEVEMENTS</div>
+      <div id="achList" style="font-size:12px;line-height:1.6"></div>
+    </div>
+  </div>
+
+  <!-- 5. ENDING -->
+  <div id="vEnd" class="view" style="justify-content:center">
+    <div class="box" style="background:var(--navy);color:var(--cream);border-color:var(--ink);box-shadow:5px 5px 0 var(--yellow)">
+      <div id="endBadge" style="display:inline-block;background:var(--yellow);color:var(--ink);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:900;border:2px solid var(--ink)">ENDING</div>
+      <div id="endLetter" style="background:rgba(255,253,247,.12);border:2px solid var(--yp);border-radius:12px;padding:12px;margin:10px 0;font-size:13px;font-weight:800;line-height:1.6;color:var(--yp)"></div>
+      <div id="endExtra" style="font-size:11px;color:var(--soft);margin-bottom:10px;line-height:1.45"></div>
+      <div style="display:flex;gap:8px">
+        <button class="sbtn" style="flex:1" onclick="showView('vSelect')">Menu</button>
+        <button class="pbtn" style="flex:1;padding:9px;font-size:12px" onclick="startLevel(1)">Main Lagi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MODAL -->
+<div id="pauseModal" class="modal">
+  <div class="mbox">
+    <b style="font-size:15px;color:var(--navy)">JEDA PERMAINAN</b>
+    <button class="pbtn" style="padding:9px" onclick="openPause(false)">Lanjutkan</button>
+    <button class="sbtn" onclick="openPause(false);startLevel(state.lv)">Restart Level</button>
+    <button class="sbtn" onclick="openPause(false);stopLoops();showView('vSelect')">Kembali ke Menu</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY="npd_adventure_full_v1";
+const CHAR_INFO={
+  mario:{name:"Mario Caesar",line:"Mario: Tenang ya, kita beresin pelan-pelan."},
+  niky:{name:"Niky Putra",line:"Niky: Gas terus! Jangan sampai ketinggalan."},
+  kev:{name:"Luqman Hakim (Kev)",line:"Kev: Santai aja, pasti kelar kok."}
+};
+const SECRETS={
+  alarm:"⏰ Alarm clock",coffee:"☕ Coffee cup",briefcase:"💼 Briefcase",shoes:"👟 Running shoes",star:"⭐ Star"
+};
+const ACH_DEFS=[
+  {id:"morning",title:"Morning Survivor",desc:"Menyelesaikan Level 1"},
+  {id:"traffic",title:"Traffic Warrior",desc:"Menyelesaikan Level 2"},
+  {id:"deadline",title:"Deadline Survivor",desc:"Menyelesaikan Level 3"},
+  {id:"overthinker",title:"Professional Overthinker",desc:"Menemukan benda rahasia pertama"},
+  {id:"standing",title:"Still Standing",desc:"Menyelesaikan Level 4"},
+  {id:"thankyou",title:"Thank You, Me",desc:"Menyelesaikan seluruh perjalanan"}
+];
+
+let state={char:"mario",lv:1,unlockedLv:1,score:0,secrets:[],achs:[]};
+let timerId=null,secLeft=35,paused=false;
+let l1Found=0,l1Solved=false;
+let rafId=null,playerLane=1,objs=[],tick=0;
+let flipped=[],matchedCount=0,l4Hits=0;
+
+const bgm=document.getElementById("bgm"),mbtn=document.getElementById("mbtn");
+const c2=document.getElementById("c2"),ctx=c2.getContext("2d");
+
+function loadSave(){
+  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)state={...state,...JSON.parse(raw)};}catch(e){}
+  syncUI();
+}
+function saveGame(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
+function toast(msg){
+  const el=document.getElementById("achToast");
+  el.textContent="🏆 "+msg;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2400);
+}
+function unlockAch(id){
+  if(state.achs.includes(id))return;
+  state.achs.push(id);saveGame();
+  const def=ACH_DEFS.find(a=>a.id===id);
+  if(def)toast("Achievement: "+def.title);
+}
+function findSecret(key,label){
+  if(!state.secrets.includes(key)){
+    state.secrets.push(key);saveGame();
+    addScore(25);
+    toast("Hidden Item: "+label+" ("+state.secrets.length+"/5)");
+  }
+  unlockAch("overthinker");
+}
+function syncUI(){
+  document.getElementById("savLv").textContent=state.unlockedLv;
+  document.getElementById("gScore").textContent=state.score;
+  [2,3,4,5].forEach(n=>{
+    const b=document.getElementById("lvBtn"+n);
+    if(b)b.style.opacity=state.unlockedLv>=n?"1":".55";
+  });
+}
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  syncUI();
+}
+function toggleAudio(){
+  if(bgm.paused){bgm.play().then(()=>mbtn.textContent="⏸ PAUSE").catch(()=>{});}
+  else{bgm.pause();mbtn.textContent="▶ PLAY";}
+}
+function startFromHome(){
+  if(bgm.paused)bgm.play().then(()=>mbtn.textContent="⏸ PAUSE").catch(()=>{});
+  showView("vSelect");
+}
+function pickChar(k){
+  state.char=k;saveGame();startLevel(state.unlockedLv||1);
+}
+function openPause(show){
+  paused=show;
+  document.getElementById("pauseModal").classList.toggle("on",show);
+}
+function stopLoops(){
+  clearInterval(timerId);cancelAnimationFrame(rafId);paused=false;
+}
+function addScore(pts){
+  state.score+=pts;document.getElementById("gScore").textContent=state.score;saveGame();
+}
+
+function startLevel(lv){
+  if(lv>state.unlockedLv){alert("Selesaikan level sebelumnya dulu ya!");return;}
+  stopLoops();
+  state.lv=lv;saveGame();
+  secLeft=35;
+  document.getElementById("gLv").textContent=lv;
+  document.getElementById("gChar").textContent=CHAR_INFO[state.char].name.split(.textContent=CHAR_INFO[state.char].name.split(" ")[0];
+  document.getElementById("gTime").textContent=secLeft;
+  document.getElementById("gBar").style.width=(lv*20)+"%";
+  [1,2,3,4,5].forEach(n=>{
+    document.getElementById("stageL"+n).style.display=n===lv?"flex":"none";
+  });
+  showView("vGame");
+
+  if(lv===1)initL1();
+  if(lv===2)initL2();
+  if(lv===3)initL3();
+  if(lv===4)initL4();
+
+  timerId=setInterval(()=>{
+    if(paused)return;
+    secLeft--;
+    document.getElementById("gTime").textContent=secLeft;
+    if(secLeft<=0){
+      stopLoops();alert("Waktu habis! Coba lagi level ini ya.");startLevel(lv);
+    }
+  },1000);
+}
+
+/* LEVEL 1 */
+function initL1(){
+  l1Found=0;l1Solved=false;
+  document.getElementById("l1Say").textContent=CHAR_INFO[state.char].line;
+  const wrap=document.getElementById("l1Items");wrap.innerHTML="";
+  ["🔑 Kunci","🧦 Kaos Kaki","📱 HP","🍌 Pisang","🧢 Topi"].forEach((lbl,i)=>{
+    const btn=document.createElement("button");
+    btn.className="chip";btn.textContent=lbl;const ok=i<3;
+    btn.onclick=()=>{
+      if(btn.classList.contains("done"))return;
+      if(ok){
+        btn.classList.add("done");l1Found++;addScore(15);
+        document.getElementById("l1Say").textContent="Ketemu "+lbl+" ("+l1Found+"/3)";
+        if(l1Found>=3 && l1Solved)passLevel(1,"morning");
+      }else{
+        document.getElementById("l1Say").textContent="Bukan itu yang dicari pagi ini 😄";
+      }
+    };
+    wrap.appendChild(btn);
+  });
+}
+function solveL1(ok){
+  if(ok){l1Solved=true;addScore(15);document.getElementById("l1Say").textContent="Mantap, siap berangkat!";if(l1Found>=3)passLevel(1,"morning");}
+  else{document.getElementById("l1Say").textContent="Aduh bantalnya terbang! Coba opsi lain.";}
+}
+
+/* LEVEL 2 */
+function initL2(){
+  playerLane=1;objs=[];tick=0;const lanes=[60,180,300];
+  function loop(){
+    if(!paused){
+      tick++;ctx.clearRect(0,0,c2.width,c2.height);
+      ctx.strokeStyle="rgba(255,255,255,.25)";ctx.setLineDash([8,8]);
+      [120,240].forEach(x=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,230);ctx.stroke();});
+      ctx.setLineDash([]);
+      if(tick%36===0){
+        const lane=Math.floor(Math.random()*3),star=Math.random()<.55;
+        objs.push({lane,y:-20,star,icon:star?"⭐":(Math.random()<.5?"🚧":"🚕")});
+      }
+      for(let i=objs.length-1;i>=0;i--){
+        const o=objs[i];o.y+=4.2;
+        ctx.font="22px sans-serif";ctx.textAlign="center";ctx.fillText(o.icon,lanes[o.lane],o.y);
+        if(o.y>178 && o.y<214 && o.lane===playerLane){
+          if(o.star){addScore(10);objs.splice(i,1);continue;}
+          else{stopLoops();alert("Kena rintangan! Coba lagi ya.");startLevel(2);return;}
+        }
+        if(o.y>245)objs.splice(i,1);
+      }
+      ctx.font="26px sans-serif";ctx.textAlign="center";ctx.fillText("🧢",lanes[playerLane],202);
+      if(tick>600){passLevel(2,"traffic");return;}
+    }
+    rafId=requestAnimationFrame(loop);
+  }
+  rafId=requestAnimationFrame(loop);
+}
+function moveLane(d){playerLane=Math.max(0,Math.min(2,playerLane+d));}
+
+/* LEVEL 3 */
+function initL3(){
+  flipped=[];matchedCount=0;
+  const pairs=["📄","💻","🎧","📄","💻","🎧"].sort(()=>Math.random()-.5);
+  const g=document.getElementById("l3Grid");g.innerHTML="";
+  document.getElementById("l3Say").textContent="Cocokkan 3 pasang tugas!";
+  pairs.forEach(sym=>{
+    const b=document.createElement("button");
+    b.className="mcard";b.textContent="?";
+    b.onclick=()=>{
+      if(b.classList.contains("open")||b.classList.contains("matched")||flipped.length===2)return;
+      b.classList.add("open");b.textContent=sym;flipped.push({b,sym});
+      if(flipped.length===2){
+        const [a,c]=flipped;
+        if(a.sym===c.sym){
+          a.b.classList.add("matched");c.b.classList.add("matched");
+          matchedCount++;addScore(20);flipped=[];
+          document.getElementById("l3Say").textContent="Satu tugas beres! ("+matchedCount+"/3)";
+          if(matchedCount===3)passLevel(3,"deadline");
+        }else{
+          document.getElementById("l3Say").textContent="Belum cocok, coba lagi ya!";
+          setTimeout(()=>{
+            a.b.classList.remove("open");c.b.classList.remove("open");
+            a.b.textContent="?";c.b.textContent="?";flipped=[];
+          },650);
+        }
+      }
+    };
+    g.appendChild(b);
+  });
+}
+
+/* LEVEL 4 */
+function initL4(){
+  l4Hits=0;
+  document.querySelectorAll("#stageL4 .spot").forEach(s=>s.style.opacity="1");
+  document.getElementById("l4Say").textContent="Temukan 3 momen istirahat (0/3)";
+}
+function tapSpot(el,msg,countIt){
+  document.getElementById("l4Say").textContent=msg;
+  if(countIt && el.style.opacity!=="0.45"){
+    el.style.opacity="0.45";l4Hits++;addScore(15);
+    document.getElementById("l4Say").textContent=msg+" ("+l4Hits+"/3)";
+    if(l4Hits>=3)passLevel(4,"standing");
+  }
+}
+
+function passLevel(doneLv,achId){
+  stopLoops();
+  unlockAch(achId);
+  addScore(25);
+  state.unlockedLv=Math.max(state.unlockedLv,Math.min(5,doneLv+1));
+  saveGame();
+  alert("Level "+doneLv+" selesai! Lanjut ke Level "+(doneLv+1)+"!");
+  startLevel(doneLv+1);
+}
+
+/* LEVEL 5 & ENDING */
+function finishAdventure(choice){
+  stopLoops();
+  unlockAch("thankyou");
+  addScore(40);
+  const allFound=state.secrets.length>=5;
+  const who=CHAR_INFO[state.char].name;
+  document.getElementById("endBadge").textContent=allFound?"★ SECRET ENDING ★":"WARM ENDING • SKOR "+state.score;
+  document.getElementById("endLetter").innerHTML=
+    "HEY, AKU.<br>TERIMA KASIH SUDAH BERTAHAN SEJAUH INI.<br>YOU DID GREAT.<br>THANK YOU FOR ME ♡";
+  const msgMap={
+    warm:"Bersama "+who+", kamu memilih merayakan setiap langkah kecil hari ini.",
+    cheer:who+" menemanimu menutup hari dengan senyum ringan untuk esok hari.",
+    proud:"NPD ikut bangga: kamu sudah sejauh ini dan tetap berdiri."
+  };
+  document.getElementById("endExtra").textContent=msgMap[choice]+(allFound
+    ?" Kamu menemukan semua 5 Hidden Collectibles—terima kasih sudah memperhatikan hal-hal kecil!"
+    :" Hidden collectibles ditemukan: "+state.secrets.length+"/5.");
+  showView("vEnd");
+}
+
+function renderCollection(){
+  document.getElementById("colCount").textContent=state.secrets.length;
+  document.getElementById("colList").innerHTML=Object.entries(SECRETS).map(([k,v])=>{
+    const got=state.secrets.includes(k);
+    return (got?"✅ ":"🔒 ")+v;
+  }).join("<br>");
+  document.getElementById("achList").innerHTML=ACH_DEFS.map(a=>{
+    const got=state.achs.includes(a.id);
+    return (got?"🏆 ":"▫️ ")+"<b>"+a.title+"</b> — "+a.desc;
+  }).join("<br>");
+}
+function resetProgress(){
+  if(!confirm("Hapus progress tersimpan?"))return;
+  localStorage.removeItem(STORAGE_KEY);
+  state={char:"mario",lv:1,unlockedLv:1,score:0,secrets:[],achs:[]};
+  syncUI();renderCollection();
+}
+
+loadSave();
+</script>
+</body>
+</html>
