@@ -7,7 +7,7 @@
 <style>
 :root{
   --navy:#0f2744;--blue:#2b6cb0;--soft:#90cdf4;--cream:#fffdf7;
-  --yellow:#ffd166;--yp:#fff3b0;--ink:#102033;--mint:#c6f6d5;--rose:#fed7e2;
+  --yellow:#ffd166;--yp:#fff3b0;--ink:#102033;--mint:#c6f6d5;
 }
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 body{
@@ -65,23 +65,17 @@ body{
 .chip{display:inline-block;margin:3px;padding:6px 9px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;font-size:12px;font-weight:900;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
 .chip.done{background:var(--mint);opacity:.8}
 
-/* Level 2 Canvas */
 #c2{width:100%;height:230px;background:#1a365d;border:2.5px solid var(--ink);border-radius:12px;display:block}
 .pad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-/* Level 3 Memory Grid */
 .mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0}
 .mcard{height:58px;background:var(--yellow);border:2.5px solid var(--ink);border-radius:11px;font-size:22px;font-weight:900;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
 .mcard.open,.mcard.matched{background:#fff}
 .mcard.matched{background:var(--mint)}
 
-/* Level 4 Exploration */
 .spot{position:absolute;font-size:26px;background:rgba(255,253,247,.88);border:2px solid var(--ink);border-radius:99px;padding:4px 7px;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
-
-/* Hidden Collectible Button */
 .hidden-item{position:absolute;right:12px;bottom:58px;font-size:22px;background:rgba(255,243,176,.9);border:2px dashed var(--ink);border-radius:99px;padding:3px 7px;cursor:pointer;z-index:6}
 
-/* Toast Achievement */
 #achToast{
   position:fixed;left:50%;bottom:16px;transform:translateX(-50%) translateY(90px);
   background:var(--yellow);color:var(--ink);border:3px solid var(--ink);
@@ -90,7 +84,6 @@ body{
 }
 #achToast.show{transform:translateX(-50%) translateY(0)}
 
-/* Modal Pause */
 .modal{display:none;position:fixed;inset:0;background:rgba(16,32,51,.65);justify-content:center;align-items:center;padding:16px;z-index:50}
 .modal.on{display:flex}
 .mbox{width:100%;max-width:340px;background:var(--cream);border:4px solid var(--ink);border-radius:16px;padding:16px;text-align:center;box-shadow:6px 6px 0 var(--yellow);display:flex;flex-direction:column;gap:8px}
@@ -110,7 +103,6 @@ body{
     <button class="ibtn" onclick="openPause(true)">II</button>
   </div>
 
-  <!-- 1. HALAMAN PEMBUKA -->
   <div id="vHome" class="view on" style="justify-content:center">
     <div class="box">
       <div class="hero"><img src="cover.jpg" alt="NPD"></div>
@@ -125,7 +117,6 @@ body{
     </div>
   </div>
 
-  <!-- 2. PILIH KARAKTER, LEVEL & ACHIEVEMENT -->
   <div id="vSelect" class="view">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <button class="sbtn" onclick="showView('vHome')">← Menu</button>
@@ -158,7 +149,6 @@ body{
     </div>
   </div>
 
-  <!-- 3. GAMEPLAY LV 1 - 5 -->
   <div id="vGame" class="view">
     <div class="hud">
       <span>LV <b id="gLv">1</b>/5</span>
@@ -168,7 +158,6 @@ body{
     </div>
     <div class="ptrack"><div class="pfill" id="gBar"></div></div>
 
-    <!-- LV 1 -->
     <div id="stageL1" class="arena bg-l1" style="display:none">
       <div class="clue">LEVEL 1 — THE MORNING CHAOS: Cari 3 barang pagi & jawab puzzle!</div>
       <div id="l1Items" style="text-align:center;margin:6px 0"></div>
@@ -181,7 +170,6 @@ body{
       <button class="hidden-item" title="Hidden Item" onclick="findSecret('alarm','⏰ Alarm clock')">⏰</button>
     </div>
 
-    <!-- LV 2 -->
     <div id="stageL2" class="arena bg-l2" style="display:none">
       <div class="clue">LEVEL 2 — CITY SURVIVOR: Kumpulkan ⭐, hindari 🚧 & 🚕!</div>
       <canvas id="c2" width="360" height="230"></canvas>
@@ -192,7 +180,6 @@ body{
       <button class="hidden-item" title="Hidden Item" onclick="findSecret('shoes','👟 Running shoes')">👟</button>
     </div>
 
-    <!-- LV 3 -->
     <div id="stageL3" class="arena bg-l3" style="display:none">
       <div class="clue" id="l3Clue">LEVEL 3 — DEADLINE DISASTER: Cocokkan semua pasangan tugas!</div>
       <div id="l3Grid" class="mem-grid"></div>
@@ -200,7 +187,6 @@ body{
       <button class="hidden-item" title="Hidden Item" onclick="findSecret('briefcase','💼 Briefcase')">💼</button>
     </div>
 
-    <!-- LV 4 -->
     <div id="stageL4" class="arena bg-l4" style="display:none;min-height:330px">
       <div class="clue" id="l4Clue">LEVEL 4 — LITTLE BREAK: Eksplorasi & temukan kejutan NPD!</div>
       <div style="flex:1;position:relative">
@@ -213,7 +199,6 @@ body{
       <button class="hidden-item" title="Hidden Item" onclick="findSecret('coffee','☕ Coffee cup')">☕</button>
     </div>
 
-    <!-- LV 5 -->
     <div id="stageL5" class="arena bg-l5" style="display:none;justify-content:center;gap:8px">
       <div class="clue">LEVEL 5 — A LETTER TO MYSELF: Pilih pesan buat dirimu sendiri</div>
       <div class="box" style="padding:10px;display:flex;flex-direction:column;gap:7px">
@@ -226,7 +211,6 @@ body{
     </div>
   </div>
 
-  <!-- 4. ACHIEVEMENT & COLLECTIBLE COLLECTION -->
   <div id="vCol" class="view">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <button class="sbtn" onclick="showView('vSelect')">← Kembali</button>
@@ -243,7 +227,6 @@ body{
     </div>
   </div>
 
-  <!-- 5. ENDING -->
   <div id="vEnd" class="view" style="justify-content:center">
     <div class="box" style="background:var(--navy);color:var(--cream);border-color:var(--ink);box-shadow:5px 5px 0 var(--yellow)">
       <div id="endBadge" style="display:inline-block;background:var(--yellow);color:var(--ink);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:900;border:2px solid var(--ink)">ENDING</div>
@@ -257,7 +240,6 @@ body{
   </div>
 </div>
 
-<!-- PAUSE MODAL -->
 <div id="pauseModal" class="modal">
   <div class="mbox">
     <b style="font-size:15px;color:var(--navy)">JEDA PERMAINAN</b>
@@ -360,8 +342,23 @@ function startLevel(lv){
   state.lv=lv;saveGame();
   secLeft=35;
   document.getElementById("gLv").textContent=lv;
-  document.getElementById("gChar").textContent=CHAR_INFO[state.char].name.split(.textContent=CHAR_INFO[state.char].name.split(" ")[0];
+  document.getElementById("gChar").textContent=CHAR_INFO[state.char].name.split(" ")[0];
   document.getElementById("gTime").textContent=secLeft;
+  document.getElementById("gBar").style.width=(lv*20)+"%";
+  [1,2,3,4,5].forEach(n=>{
+    document.getElementById("stageL"+n).style.display=n===lv?"flex":"none";
+  });
+  showView("vGame");
+
+  if(lv===1)initL1();
+  if(lv===2)initL2();
+  if(lv===3)initL3();
+  if(lv===4)initL4();
+
+  timerId=setInterval(()=>{
+    if(paused)return;
+    secLeft--;
+    document.getElementById("gTime").textContent=secLeft;
   document.getElementById("gBar").style.width=(lv*20)+"%";
   [1,2,3,4,5].forEach(n=>{
     document.getElementById("stageL"+n).style.display=n===lv?"flex":"none";
@@ -383,7 +380,6 @@ function startLevel(lv){
   },1000);
 }
 
-/* LEVEL 1 */
 function initL1(){
   l1Found=0;l1Solved=false;
   document.getElementById("l1Say").textContent=CHAR_INFO[state.char].line;
@@ -409,7 +405,6 @@ function solveL1(ok){
   else{document.getElementById("l1Say").textContent="Aduh bantalnya terbang! Coba opsi lain.";}
 }
 
-/* LEVEL 2 */
 function initL2(){
   playerLane=1;objs=[];tick=0;const lanes=[60,180,300];
   function loop(){
@@ -439,9 +434,7 @@ function initL2(){
   rafId=requestAnimationFrame(loop);
 }
 function moveLane(d){playerLane=Math.max(0,Math.min(2,playerLane+d));}
-
-/* LEVEL 3 */
-function initL3(){
+  function initL3(){
   flipped=[];matchedCount=0;
   const pairs=["📄","💻","🎧","📄","💻","🎧"].sort(()=>Math.random()-.5);
   const g=document.getElementById("l3Grid");g.innerHTML="";
@@ -472,7 +465,6 @@ function initL3(){
   });
 }
 
-/* LEVEL 4 */
 function initL4(){
   l4Hits=0;
   document.querySelectorAll("#stageL4 .spot").forEach(s=>s.style.opacity="1");
@@ -497,7 +489,6 @@ function passLevel(doneLv,achId){
   startLevel(doneLv+1);
 }
 
-/* LEVEL 5 & ENDING */
 function finishAdventure(choice){
   stopLoops();
   unlockAch("thankyou");
